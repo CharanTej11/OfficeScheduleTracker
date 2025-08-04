@@ -11,7 +11,6 @@ const DashboardEmployee = () => {
     if (!token) return null;
     try {
       const decoded = jwtDecode(token);
-      // Prefer standard JWT claim types for ID
       return decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"] || decoded.sub;
     } catch (err) {
       console.error("Invalid token:", err);
@@ -35,34 +34,53 @@ const DashboardEmployee = () => {
     };
 
     fetchSchedules();
-  }, []); // Empty dependency array ensures it runs once
+  }, []);
 
-  if (loading) return <p>Loading schedules...</p>;
-  if (!schedules || schedules.length === 0) return <p>No schedule found for you.</p>;
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-lg font-medium text-gray-700">
+        Loading your schedule...
+      </div>
+    );
+  }
+
+  if (!schedules || schedules.length === 0) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-lg text-gray-500">
+        No schedule found for you.
+      </div>
+    );
+  }
 
   return (
-    <div>
-      <h2>Employee Dashboard</h2>
-      <h3>Your Weekly Office Visit Schedule</h3>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+      <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-lg p-8">
+        <h2 className="text-3xl font-bold text-indigo-800 mb-6 text-center">🧑‍💼 Employee Dashboard</h2>
+        <h3 className="text-xl font-semibold text-gray-700 mb-8 text-center">
+          Your Weekly Office Visit Schedule
+        </h3>
 
-      {schedules.map(schedule => (
-        <div key={schedule.scheduleId} style={{ marginBottom: '1.5rem' }}>
-          <ul>
-            <li><strong>Monday:</strong> {schedule.isMondayOnSite ? 'On Site' : 'Remote'}</li>
-            <li><strong>Tuesday:</strong> {schedule.isTuesdayOnSite ? 'On Site' : 'Remote'}</li>
-            <li><strong>Wednesday:</strong> {schedule.isWednesdayOnSite ? 'On Site' : 'Remote'}</li>
-            <li><strong>Thursday:</strong> {schedule.isThursdayOnSite ? 'On Site' : 'Remote'}</li>
-            <li><strong>Friday:</strong> {schedule.isFridayOnSite ? 'On Site' : 'Remote'}</li>
-          </ul>
-          {schedule.notes && (
-            <>
-              <h4>Notes:</h4>
-              <p>{schedule.notes}</p>
-            </>
-          )}
-          <hr />
+        <div className="space-y-6">
+          {schedules.map(schedule => (
+            <div key={schedule.scheduleId} className="bg-gray-50 p-6 rounded-lg shadow-sm border border-gray-200">
+              <ul className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-gray-700 text-sm sm:text-base">
+                <li><strong>Monday:</strong> {schedule.isMondayOnSite ? 'On Site' : 'Remote'}</li>
+                <li><strong>Tuesday:</strong> {schedule.isTuesdayOnSite ? 'On Site' : 'Remote'}</li>
+                <li><strong>Wednesday:</strong> {schedule.isWednesdayOnSite ? 'On Site' : 'Remote'}</li>
+                <li><strong>Thursday:</strong> {schedule.isThursdayOnSite ? 'On Site' : 'Remote'}</li>
+                <li><strong>Friday:</strong> {schedule.isFridayOnSite ? 'On Site' : 'Remote'}</li>
+              </ul>
+
+              {schedule.notes && (
+                <div className="mt-4">
+                  <h4 className="text-sm font-semibold text-indigo-700 mb-1">Notes:</h4>
+                  <p className="text-gray-600 text-sm">{schedule.notes}</p>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   );
 };

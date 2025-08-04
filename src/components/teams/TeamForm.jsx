@@ -14,7 +14,6 @@ const TeamForm = () => {
 
   const [users, setUsers] = useState([]);
 
-  // Load users to populate manager dropdown
   const fetchUsers = async () => {
     try {
       const response = await axios.get('/users');
@@ -46,23 +45,19 @@ const TeamForm = () => {
   const handleSubmit = async e => {
     e.preventDefault();
     try {
-      // 1. Fetch the selected manager's details
       if (form.userId) {
         const userRes = await axios.get(`/users/${form.userId}`);
         const user = userRes.data;
 
-        // 2. Update the role and isManager fields
         const updatedUser = {
           ...user,
           role: 'Manager',
           isManager: true
         };
 
-        // 3. Send PUT request to update user
         await axios.put(`/users/${form.userId}`, updatedUser);
       }
 
-      // 4. Create or update team
       if (isEdit) {
         await axios.put(`/teams/${id}`, form);
       } else {
@@ -76,24 +71,31 @@ const TeamForm = () => {
   };
 
   return (
-    <div>
-      <h2>{isEdit ? 'Edit Team' : 'Create Team'}</h2>
-      <form onSubmit={handleSubmit}>
+    <div className="max-w-xl mx-auto p-8 bg-white shadow-md rounded-lg mt-10">
+      <h2 className="text-2xl font-semibold text-gray-700 mb-6">
+        {isEdit ? 'Edit Team' : 'Create Team'}
+      </h2>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label>Team Name:</label>
+          <label className="block text-gray-600 font-medium mb-2">Team Name</label>
           <input
             type="text"
             value={form.teamName}
             onChange={(e) => setForm({ ...form, teamName: e.target.value })}
             required
+            className="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring focus:border-blue-400"
+            placeholder="Enter team name"
           />
         </div>
+
         <div>
-          <label>Manager:</label>
+          <label className="block text-gray-600 font-medium mb-2">Manager</label>
           <select
             value={form.userId}
             onChange={(e) => setForm({ ...form, userId: e.target.value })}
             required
+            className="w-full px-4 py-2 border rounded-md bg-white focus:outline-none focus:ring focus:border-blue-400"
           >
             <option value="">-- Select Manager --</option>
             {users.map((user) => (
@@ -103,7 +105,13 @@ const TeamForm = () => {
             ))}
           </select>
         </div>
-        <button type="submit">{isEdit ? 'Update' : 'Create'} Team</button>
+
+        <button
+          type="submit"
+          className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition duration-200"
+        >
+          {isEdit ? 'Update Team' : 'Create Team'}
+        </button>
       </form>
     </div>
   );
