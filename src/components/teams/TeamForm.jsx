@@ -3,13 +3,14 @@ import { useNavigate, useParams } from 'react-router-dom';
 import axios from '../../api/axios';
 
 const TeamForm = () => {
-  const { id } = useParams(); // for edit
+  const { id } = useParams(); // used for edit
   const navigate = useNavigate();
   const isEdit = !!id;
 
   const [form, setForm] = useState({
+    teamId: '',       // ✅ must match your DTO
     teamName: '',
-    userId: '' // Manager
+    userId: ''
   });
 
   const [users, setUsers] = useState([]);
@@ -27,6 +28,7 @@ const TeamForm = () => {
     try {
       const response = await axios.get(`/teams/${id}`);
       setForm({
+        teamId: response.data.teamId, // ✅ match DTO
         teamName: response.data.teamName,
         userId: response.data.userId
       });
@@ -42,9 +44,10 @@ const TeamForm = () => {
     }
   }, [id]);
 
-  const handleSubmit = async e => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      // Set selected user's role to Manager
       if (form.userId) {
         const userRes = await axios.get(`/users/${form.userId}`);
         const user = userRes.data;
@@ -59,7 +62,7 @@ const TeamForm = () => {
       }
 
       if (isEdit) {
-        await axios.put(`/teams/${id}`, form);
+        await axios.put(`/teams/${id}`, form); // ✅ uses `teamId`
       } else {
         await axios.post('/teams', form);
       }

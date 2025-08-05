@@ -53,18 +53,25 @@ const ScheduleList = () => {
     filterSchedules(searchTerm, showArchived);
   }, [searchTerm, showArchived]);
 
-  const handleEdit = (id) => {
-    navigate(`/schedules/edit/${id}`);
-  };
+const handleEdit = (id) => {
 
-  const handleDelete = async (id) => {
-    try {
-      await axios.delete(`/schedules/${id}`);
-      fetchSchedules();
-    } catch (err) {
-      console.error('Error deleting schedule:', err);
-    }
-  };
+
+  navigate(`/schedules/edit/${id}`);
+};
+
+
+const handleDelete = async (id) => {
+ 
+
+  try {
+    await axios.delete(`/schedules/${id}`);
+    fetchSchedules();
+  } catch (err) {
+    console.error('Error deleting schedule:', err);
+  }
+};
+
+
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
